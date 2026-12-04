@@ -1,7 +1,23 @@
 #!/usr/bin/env python3
-"""Build entry.png for make.fun news-image-20261204.
+"""Build entry.png for make.fun news-image-20261204 — v2 legibility redesign.
 
-Pre-renders the 1024x1024 front page for Friday 4 December 2026.
+v1 was a world map with numbered pins and dense story cards. The GLM gate
+panel ruled its content identical to a clean region digest but its type too
+small and tight to read at thumbnail size. v2 keeps v1's verified 40-story
+data exactly (the REGIONS block below is carried over unchanged) and renders
+it as a legibility-first digest:
+
+  - bold masthead naming the day, "Friday 4 December 2026";
+  - a summary bar (40 stories · 9 regions · 24 sources) and a thin
+    colour strip keyed to the region palette;
+  - three well-spaced columns grouped by region, with strong colour-coded
+    region header bands; every story gets a 23px bold headline, a one-line
+    14px context and a small source tag — sized to stay legible when the
+    page is scaled to 300 px wide;
+  - region blocks are partitioned across the three columns at story
+    granularity (a small search over break points) so the columns balance
+    and nothing overflows the page.
+
 Deterministic: fixed story order, fixed geometry, no timestamps, no
 unseeded randomness. Run twice -> byte-identical PNG.
 
@@ -14,15 +30,14 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1024, 1024
-MARGIN = 16
+MARGIN = 22
 PAPER = (252, 250, 245)
 INK = (25, 25, 25)
+BODY_INK = (38, 36, 32)
+TAG = (84, 79, 68)
 MUTED = (110, 103, 89)
 HAIRLINE = (226, 220, 203)
-TILE_BG = (255, 255, 255)
-MAP_BG = (233, 241, 245)
-LAND = (227, 220, 203)
-LAND_EDGE = (185, 175, 151)
+WHITE = (255, 255, 255)
 
 FONT_DIR = "/usr/share/fonts/truetype/dejavu"
 F_BOLD = os.path.join(FONT_DIR, "DejaVuSans-Bold.ttf")
@@ -36,6 +51,7 @@ def font(path, size):
 # ---------------------------------------------------------------- stories
 # (region, headline <= ~20 chars, context <= ~40 chars, source, lon, lat)
 # Every story happened, or was first reported, on Friday 4 December 2026.
+# Carried over unchanged from v1 — the data is final.
 REGIONS = [
     ("NORTH AMERICA", (30, 64, 175), [
         ("JOBS DAY", "Nov jobs due 8:30am; ~90k expected.", "Morningstar", -77.0, 39.0),
@@ -106,89 +122,31 @@ FOOTER_SOURCES = [
     "chessworld.net", "Government of Indonesia",
 ]
 
-# Schematic continent outlines, (lon, lat) points.
-NORTH_AMERICA = [(-168, 65), (-150, 70), (-135, 69), (-125, 71), (-115, 68),
-    (-105, 68), (-95, 69), (-88, 68), (-82, 66), (-78, 62), (-70, 58),
-    (-60, 52), (-55, 47), (-60, 44), (-65, 44), (-70, 42), (-74, 39),
-    (-76, 35), (-80, 32), (-81, 26), (-84, 30), (-88, 29), (-90, 20),
-    (-95, 17), (-100, 16), (-105, 20), (-108, 23), (-112, 27), (-116, 31),
-    (-120, 34), (-124, 40), (-124, 48), (-130, 54), (-135, 58), (-145, 60),
-    (-155, 58), (-162, 55), (-168, 60)]
-SOUTH_AMERICA = [(-79, 9), (-76, 7), (-72, 11), (-64, 10), (-60, 8),
-    (-54, 6), (-51, 4), (-50, 0), (-47, -3), (-42, -5), (-38, -8),
-    (-35, -9), (-38, -15), (-40, -20), (-44, -24), (-48, -28), (-53, -33),
-    (-58, -38), (-62, -41), (-66, -45), (-69, -50), (-71, -54), (-73, -50),
-    (-73, -44), (-72, -37), (-71, -30), (-70, -23), (-72, -18), (-76, -14),
-    (-79, -8), (-81, -4), (-80, 1), (-79, 7)]
-EUROPE = [(-9, 43), (-2, 48), (-4, 50), (2, 51), (5, 53), (8, 55), (8, 57),
-    (10, 59), (18, 56), (21, 55), (24, 58), (28, 60), (30, 65), (28, 70),
-    (20, 70), (12, 65), (6, 62), (5, 60), (8, 58), (10, 57), (7, 54),
-    (3, 52), (0, 50), (-2, 47), (-4, 44), (-2, 43), (0, 39), (3, 38),
-    (3, 42), (7, 44), (12, 44), (15, 42), (18, 40), (22, 38), (26, 38),
-    (28, 40), (26, 41), (23, 40), (19, 42), (16, 44), (12, 44), (8, 44),
-    (4, 43), (2, 42), (0, 39), (-3, 37), (-6, 36), (-9, 37)]
-BRITAIN = [(-5, 50), (-3, 53), (-5, 56), (-3, 58), (-1, 57), (0, 53),
-    (1, 51), (-2, 50)]
-IRELAND = [(-10, 52), (-8, 55), (-6, 55), (-6, 52), (-8, 51), (-10, 52)]
-AFRICA = [(-6, 35), (-10, 31), (-15, 28), (-17, 22), (-17, 16), (-16, 12),
-    (-13, 8), (-8, 5), (-4, 5), (2, 6), (6, 4), (9, 4), (12, 2), (13, -2),
-    (12, -6), (13, -10), (12, -16), (14, -20), (16, -24), (18, -29),
-    (19, -34), (24, -34), (28, -33), (32, -29), (35, -25), (38, -20),
-    (40, -16), (40, -11), (42, -6), (46, -1), (51, 2), (51, 10), (48, 11),
-    (44, 11), (41, 14), (39, 18), (37, 21), (35, 25), (34, 28), (32, 31),
-    (28, 32), (22, 33), (16, 33), (11, 34), (10, 37), (5, 37), (0, 36)]
-MADAGASCAR = [(44, -16), (47, -15), (50, -16), (49, -20), (47, -24),
-    (44, -25), (43, -21)]
-ARABIA = [(35, 31), (38, 29), (40, 26), (42, 22), (43, 18), (44, 14),
-    (47, 13), (50, 14), (53, 16), (56, 19), (58, 22), (57, 25), (54, 27),
-    (51, 28), (48, 29), (45, 30), (42, 30), (39, 31), (36, 31)]
-ASIA = [(28, 36), (30, 41), (33, 42), (36, 42), (38, 44), (42, 46),
-    (46, 48), (50, 50), (54, 52), (58, 54), (62, 56), (66, 58), (70, 62),
-    (74, 66), (78, 68), (82, 70), (86, 72), (90, 73), (95, 75), (100, 76),
-    (105, 77), (110, 76), (115, 74), (120, 73), (125, 72), (130, 71),
-    (135, 71), (140, 72), (145, 72), (150, 70), (155, 69), (160, 66),
-    (162, 62), (160, 60), (158, 55), (156, 51), (152, 48), (148, 45),
-    (144, 42), (141, 40), (139, 38), (136, 35), (133, 34), (130, 33),
-    (127, 35), (124, 32), (122, 30), (120, 27), (118, 25), (115, 22),
-    (112, 21), (109, 19), (108, 15), (106, 10), (104, 8), (102, 6),
-    (100, 8), (98, 10), (97, 15), (94, 17), (92, 21), (90, 22), (88, 22),
-    (86, 20), (84, 19), (82, 17), (80, 14), (78, 9), (76, 10), (74, 15),
-    (72, 20), (70, 22), (68, 24), (66, 25), (63, 25), (60, 25), (57, 26),
-    (55, 27), (52, 28), (50, 29), (48, 30), (46, 31), (44, 32), (42, 33),
-    (40, 35), (38, 36), (35, 36), (32, 36)]
-AUSTRALIA = [(113, -22), (114, -28), (115, -33), (118, -35), (122, -34),
-    (126, -32), (130, -32), (132, -32), (135, -35), (138, -35), (140, -38),
-    (144, -38), (147, -39), (150, -37), (152, -34), (153, -30), (153, -27),
-    (151, -24), (149, -21), (146, -19), (143, -16), (142, -11), (141, -13),
-    (139, -15), (136, -15), (135, -12), (132, -12), (130, -13), (127, -14),
-    (124, -16), (121, -19), (118, -20), (114, -21)]
-NEW_ZEALAND = [(167, -45), (170, -43), (173, -41), (175, -39), (177, -38),
-    (174, -37), (172, -40), (169, -43), (167, -46)]
-JAPAN = [(130, 31), (132, 33), (134, 34), (136, 35), (138, 35), (140, 36),
-    (141, 38), (141, 41), (142, 43), (144, 44), (142, 45), (140, 44),
-    (139, 41), (138, 38), (136, 37), (134, 35), (131, 33)]
-INDONESIA = [(95, 5), (98, 3), (100, 0), (102, -3), (104, -5), (106, -6),
-    (108, -7), (110, -7), (112, -7), (114, -8), (116, -9), (118, -9),
-    (120, -10), (122, -9), (124, -9), (126, -8), (128, -7), (130, -6),
-    (132, -4), (134, -3), (136, -2), (138, -2), (140, -3), (141, -4),
-    (140, -6), (138, -7), (136, -8), (134, -8), (132, -8), (130, -8),
-    (128, -8), (126, -9), (124, -10), (122, -10), (120, -10), (118, -10),
-    (116, -9), (114, -8), (112, -7), (110, -7), (108, -7), (106, -6),
-    (104, -5), (102, -3), (100, 0), (98, 3)]
-CONTINENTS = [NORTH_AMERICA, SOUTH_AMERICA, EUROPE, BRITAIN, IRELAND,
-              AFRICA, MADAGASCAR, ARABIA, ASIA, AUSTRALIA, NEW_ZEALAND,
-              JAPAN, INDONESIA]
+# ------------------------------------------------------------- layout
+# Three digest columns. Type sizes are set for the 300 px thumbnail:
+# at 300/1024 scale the 23px bold headlines keep ~5px cap height,
+# where v1's 15px headlines fell to ~3px and were ruled illegible.
+COLS = 3
+GUTTER = 20
+COL_W = (W - 2 * MARGIN - (COLS - 1) * GUTTER) // COLS   # 313
+TEXT_OFF = 10                    # text starts this far into the column
+BODY_Y0 = 166                    # first column content top
+BODY_Y1 = 972                    # last column content bottom
+HEADER_H = 40                    # region band 32 + 8 gap
+HEADER_BAND = 32
+CONT_H = 30                      # continuation band 22 + 8 gap
+CONT_BAND = 22
+STORY_H = 49                     # headline pitch 27 + context pitch 17 + 5
 
-# Map band geometry.
-MAP_X0, MAP_X1 = 20, 1004
-MAP_Y0, MAP_Y1 = 152, 284
-MAP_TOP, MAP_BOT = 148, 288
-
-
-def project(lon, lat):
-    x = MAP_X0 + (lon + 180.0) / 360.0 * (MAP_X1 - MAP_X0)
-    y = MAP_Y0 + (75.0 - lat) / 130.0 * (MAP_Y1 - MAP_Y0)
-    return [x, y]
+F_KICKER = font(F_BOLD, 16)
+F_DATE = font(F_BOLD, 54)
+F_SUMMARY = font(F_BOLD, 15)
+F_REGION = font(F_BOLD, 17)
+F_CONT = font(F_BOLD, 12)
+F_HEAD = font(F_BOLD, 23)
+F_CTX = font(F_REG, 14)
+F_SRC = font(F_REG, 11)
+F_FOOT = font(F_REG, 10)
 
 
 def draw_tracked(d, cx, y, text, fnt, fill, tracking):
@@ -218,169 +176,147 @@ def wrap_text(d, text, fnt, max_w):
     return lines
 
 
+def flatten_items():
+    """The page as a flat item list: ('header', region_idx) and
+    ('story', region_idx, story_idx), in reading order."""
+    items = []
+    for ri, (_name, _colour, stories) in enumerate(REGIONS):
+        items.append(("header", ri, -1))
+        for si in range(len(stories)):
+            items.append(("story", ri, si))
+    return items
+
+
+def item_height(item):
+    return HEADER_H if item[0] == "header" else STORY_H
+
+
+def column_height(items, lo, hi, first):
+    """Height of items[lo:hi] in one column. A column that starts
+    mid-region (its first item is a story whose header is in the
+    previous column) pays for a continuation band."""
+    h = sum(item_height(it) for it in items[lo:hi])
+    if not first and items[lo][0] == "story":
+        h += CONT_H
+    return h
+
+
+def partition(items):
+    """Choose two break points minimising the tallest column.
+    A break may not fall immediately after a header (a header never
+    sits alone at a column bottom)."""
+    n = len(items)
+    best = None
+    for b1 in range(1, n - 1):
+        if items[b1 - 1][0] == "header":
+            continue
+        h1 = column_height(items, 0, b1, True)
+        if best is not None and h1 >= best[0]:
+            continue
+        for b2 in range(b1 + 1, n):
+            if items[b2 - 1][0] == "header":
+                continue
+            h2 = column_height(items, b1, b2, False)
+            h3 = column_height(items, b2, n, False)
+            tallest = max(h1, h2, h3)
+            if best is None or tallest < best[0]:
+                best = (tallest, b1, b2)
+    if best is None:
+        raise SystemExit("no valid column partition")
+    return best[1], best[2], best[0]
+
+
+def draw_header(d, x, y, ri, cont=False):
+    name, colour, _stories = REGIONS[ri]
+    band = CONT_BAND if cont else HEADER_BAND
+    fnt = F_CONT if cont else F_REGION
+    label = name + " (CONT.)" if cont else name
+    d.rectangle([x, y, x + COL_W, y + band], fill=colour)
+    d.text((x + TEXT_OFF, y + (band - (12 if cont else 17)) // 2 - 1),
+           label, font=fnt, fill=WHITE)
+
+
+def draw_story(d, x, y, ri, si):
+    _name, colour, stories = REGIONS[ri]
+    headline, ctx, source, _lon, _lat = stories[si]
+    # Colour tick tying the story to its region band.
+    d.rectangle([x, y + 2, x + 3, y + 41], fill=colour)
+    tx = x + TEXT_OFF
+    # Source tag, right-aligned on the headline line.
+    sw = F_SRC.getlength(source)
+    d.text((x + COL_W - sw, y + 7), source, font=F_SRC, fill=TAG)
+    hw = F_HEAD.getlength(headline)
+    if hw + 8 + sw > COL_W - TEXT_OFF:
+        raise SystemExit("HEADLINE+SOURCE OVERFLOW %r / %r: %.1f + %.1f"
+                         % (headline, source, hw, sw))
+    d.text((tx, y), headline, font=F_HEAD, fill=INK)
+    cw = F_CTX.getlength(ctx)
+    if cw > COL_W - TEXT_OFF:
+        raise SystemExit("CONTEXT OVERFLOW %r: %.1f > %d"
+                         % (ctx, cw, COL_W - TEXT_OFF))
+    d.text((tx, y + 27), ctx, font=F_CTX, fill=BODY_INK)
+
+
+def draw_column(d, x, items, lo, hi, first):
+    y = BODY_Y0
+    if not first and items[lo][0] == "story":
+        draw_header(d, x, y, items[lo][1], cont=True)
+        y += CONT_H
+    for it in items[lo:hi]:
+        if it[0] == "header":
+            draw_header(d, x, y, it[1])
+            y += HEADER_H
+        else:
+            draw_story(d, x, y, it[1], it[2])
+            y += STORY_H
+    return y - BODY_Y0
+
+
 def build():
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
 
     # ---- masthead ------------------------------------------------------
-    draw_tracked(d, W / 2, 12, "THE WORLD IN ONE DAY",
-                 font(F_BOLD, 40), INK, 2)
-    draw_tracked(d, W / 2, 60, "FRIDAY 4 DECEMBER 2026",
-                 font(F_BOLD, 18), INK, 6)
-
-    # ---- date check box ------------------------------------------------
-    d.rectangle([MARGIN, 100, W - MARGIN, 142], fill=TILE_BG,
-                outline=INK, width=2)
-    f13b, f13 = font(F_BOLD, 13), font(F_REG, 13)
-    lead = "DATE CHECK \u2014 "
-    rest1 = "Every story on this page happened, or was first reported,"
-    line1_w = f13b.getlength(lead) + f13.getlength(rest1)
-    x = (W - line1_w) / 2
-    d.text((x, 107), lead, font=f13b, fill=INK)
-    d.text((x + f13b.getlength(lead), 107), rest1, font=f13, fill=INK)
-    line2 = "on Friday 4 December 2026. Nothing on this page is from an earlier day."
-    d.text(((W - f13.getlength(line2)) / 2, 126), line2, font=f13, fill=INK)
-
-    # ---- map band ------------------------------------------------------
-    d.rectangle([MARGIN, MAP_TOP, W - MARGIN, MAP_BOT], fill=MAP_BG,
-                outline=HAIRLINE, width=1)
-    for poly in CONTINENTS:
-        pts = [tuple(project(lon, lat)) for lon, lat in poly]
-        d.polygon(pts, fill=LAND, outline=LAND_EDGE)
-
-    # Numbered dots, one per story, with a deterministic repulsion pass
-    # so clustered dots (Brussels, Nairobi, Delhi, Tokyo) never overlap.
-    dots = []
-    for _region, _colour, stories in REGIONS:
-        for _h, _c, _s, lon, lat in stories:
-            dots.append(project(lon, lat))
-    min_dist = 17.0
-    for _ in range(300):
-        moved = False
-        for i in range(len(dots)):
-            for j in range(i + 1, len(dots)):
-                dx = dots[j][0] - dots[i][0]
-                dy = dots[j][1] - dots[i][1]
-                dist = (dx * dx + dy * dy) ** 0.5
-                if dist < min_dist and dist > 0.0001:
-                    push = (min_dist - dist) / 2.0
-                    ux, uy = dx / dist, dy / dist
-                    dots[i][0] -= ux * push
-                    dots[i][1] -= uy * push
-                    dots[j][0] += ux * push
-                    dots[j][1] += uy * push
-                    moved = True
-                elif dist <= 0.0001:
-                    dots[j][0] += min_dist
-                    moved = True
-        if not moved:
-            break
-    for pt in dots:
-        pt[0] = max(MAP_X0 + 10, min(MAP_X1 - 10, pt[0]))
-        pt[1] = max(MAP_Y0 + 8, min(MAP_Y1 - 8, pt[1]))
-
-    f_num = font(F_BOLD, 10)
-    n = 0
-    for _region, colour, stories in REGIONS:
-        for _h, _c, _s, _lon, _lat in stories:
-            n += 1
-            cx, cy = dots[n - 1]
-            r = 7
-            d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=colour,
-                      outline=(255, 255, 255), width=1)
-            label = str(n)
-            lw = f_num.getlength(label)
-            d.text((cx - lw / 2, cy - 5), label, font=f_num,
-                   fill=(255, 255, 255))
-    d.text((24, MAP_BOT - 14), "WHERE IT HAPPENED \u2014 STORY LOCATIONS",
-           font=font(F_BOLD, 10), fill=MUTED)
-
-    # ---- stat strip ----------------------------------------------------
+    draw_tracked(d, W / 2, 14, "THE WORLD IN ONE DAY", F_KICKER, MUTED, 4)
+    date = "Friday 4 December 2026"
+    d.text(((W - F_DATE.getlength(date)) / 2, 36), date, font=F_DATE, fill=INK)
     total_stories = sum(len(s) for _r, _c, s in REGIONS)
-    sources = set()
-    for _r, _c, stories in REGIONS:
-        for _h, _ct, s, _lo, _la in stories:
-            sources.add(s)
-    # Footer names the full outlet list; the strip counts distinct tags.
-    n_sources = len(FOOTER_SOURCES)
-    stat = ("%d stories \u00b7 %d regions \u00b7 %d sources \u00b7 "
-            "Friday 4 December 2026" % (total_stories, len(REGIONS), n_sources))
-    f_stat = font(F_BOLD, 14)
-    d.line([MARGIN, 294, W - MARGIN, 294], fill=HAIRLINE, width=1)
-    d.text(((W - f_stat.getlength(stat)) / 2, 298), stat, font=f_stat, fill=INK)
-    d.line([MARGIN, 318, W - MARGIN, 318], fill=HAIRLINE, width=1)
+    stat = "%d stories \u00b7 %d regions \u00b7 %d sources" % (
+        total_stories, len(REGIONS), len(FOOTER_SOURCES))
+    d.line([MARGIN, 112, W - MARGIN, 112], fill=HAIRLINE, width=1)
+    d.text(((W - F_SUMMARY.getlength(stat)) / 2, 119), stat,
+           font=F_SUMMARY, fill=INK)
+    d.line([MARGIN, 142, W - MARGIN, 142], fill=HAIRLINE, width=1)
+    # Colour strip keyed to the region palette, segments sized by
+    # story count — the one visual accent, it costs no legibility.
+    sx = MARGIN
+    strip_w = W - 2 * MARGIN
+    for _name, colour, stories in REGIONS:
+        seg = strip_w * len(stories) / total_stories
+        d.rectangle([sx, 148, sx + seg, 154], fill=colour)
+        sx += seg
 
-    # ---- story grid ----------------------------------------------------
-    cols = 4
-    grid_x0, grid_x1 = MARGIN, W - MARGIN
-    gutter = 8
-    tile_w = (grid_x1 - grid_x0 - (cols - 1) * gutter) // cols
-    tile_h = 37
-    header_h = 16
-    f_head = font(F_BOLD, 15)
-    f_ctx = font(F_REG, 11)
-    f_src = font(F_REG, 10)
-    f_reg = font(F_BOLD, 11)
-    f_reg_n = font(F_REG, 10)
-    f_badge = font(F_BOLD, 11)
-
-    y = 322
-    num = 0
-    for region, colour, stories in REGIONS:
-        # Region header band.
-        d.rectangle([grid_x0, y, grid_x1, y + header_h - 1], fill=colour)
-        d.text((grid_x0 + 8, y + 2), region, font=f_reg, fill=(255, 255, 255))
-        count = "%d stories" % len(stories)
-        d.text((grid_x1 - 8 - f_reg_n.getlength(count), y + 3), count,
-               font=f_reg_n, fill=(255, 255, 255))
-        y += header_h
-        # Tile rows for this region.
-        for row_start in range(0, len(stories), cols):
-            row = stories[row_start:row_start + cols]
-            for ci, (headline, ctx, source, _lon, _lat) in enumerate(row):
-                num += 1
-                x0 = grid_x0 + ci * (tile_w + gutter)
-                y0 = y
-                d.rectangle([x0, y0, x0 + tile_w - 1, y0 + tile_h - 1],
-                            fill=TILE_BG, outline=HAIRLINE, width=1)
-                d.rectangle([x0, y0, x0 + 3, y0 + tile_h - 1], fill=colour)
-                # Number badge.
-                bx, by = x0 + 8, y0 + 5
-                d.rectangle([bx, by, bx + 17, by + 15], fill=colour)
-                badge = str(num)
-                d.text((bx + (18 - f_badge.getlength(badge)) / 2, by + 2),
-                       badge, font=f_badge, fill=(255, 255, 255))
-                # Source tag, right-aligned on the headline line.
-                sw = f_src.getlength(source)
-                d.text((x0 + tile_w - 6 - sw, y0 + 6), source, font=f_src,
-                       fill=MUTED)
-                # Headline, must fit between badge and source tag.
-                hx = x0 + 30
-                max_hw = (x0 + tile_w - 6 - sw - 4) - hx
-                hw = f_head.getlength(headline)
-                if hw > max_hw:
-                    raise SystemExit(
-                        "HEADLINE OVERFLOW #%d %r: %.1f > %.1f"
-                        % (num, headline, hw, max_hw))
-                d.text((hx, y0 + 5), headline, font=f_head, fill=INK)
-                # Context, one line, full tile width.
-                cw = f_ctx.getlength(ctx)
-                max_cw = tile_w - 16
-                if cw > max_cw:
-                    raise SystemExit(
-                        "CONTEXT OVERFLOW #%d %r: %.1f > %.1f"
-                        % (num, ctx, cw, max_cw))
-                d.text((x0 + 8, y0 + 22), ctx, font=f_ctx, fill=INK)
-            y += tile_h
+    # ---- story columns ---------------------------------------------------
+    items = flatten_items()
+    b1, b2, tallest = partition(items)
+    if BODY_Y0 + tallest > BODY_Y1:
+        raise SystemExit("COLUMN OVERFLOW: tallest column %dpx, body %dpx"
+                         % (tallest, BODY_Y1 - BODY_Y0))
+    spans = [(0, b1, True), (b1, b2, False), (b2, len(items), False)]
+    for ci, (lo, hi, first) in enumerate(spans):
+        x = MARGIN + ci * (COL_W + GUTTER)
+        draw_column(d, x, items, lo, hi, first)
+        if ci:
+            gx = x - GUTTER // 2
+            d.line([gx, BODY_Y0, gx, BODY_Y1], fill=HAIRLINE, width=1)
 
     # ---- footer --------------------------------------------------------
-    f_foot = font(F_REG, 9)
+    d.line([MARGIN, 978, W - MARGIN, 978], fill=HAIRLINE, width=1)
     footer_text = "Sources: " + " \u00b7 ".join(FOOTER_SOURCES)
-    lines = wrap_text(d, footer_text, f_foot, W - 2 * MARGIN)
-    fy = 990
-    for line in lines:
-        d.text((MARGIN, fy), line, font=f_foot, fill=MUTED)
-        fy += 12
+    fy = 986
+    for line in wrap_text(d, footer_text, F_FOOT, W - 2 * MARGIN):
+        d.text((MARGIN, fy), line, font=F_FOOT, fill=MUTED)
+        fy += 13
 
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
     img.save(out, format="PNG", optimize=True)
