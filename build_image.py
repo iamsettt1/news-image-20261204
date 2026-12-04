@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
-"""Build entry.png for make.fun news-image-20261204 — v2 legibility redesign.
+"""Build entry.png for make.fun news-image-20261204 — v3 date-discipline fix.
 
-v1 was a world map with numbered pins and dense story cards. The GLM gate
-panel ruled its content identical to a clean region digest but its type too
-small and tight to read at thumbnail size. v2 keeps v1's verified 40-story
-data exactly (the REGIONS block below is carried over unchanged) and renders
-it as a legibility-first digest:
+v2 was a legibility-first digest (bold masthead, 3-column digest, 23px
+headlines) and PASSED its alt panel 4/4 (avg 0.800). But an event-date audit
+(gate/audit_event_dates.md) found 24 of its 40 stories were PREDATED — their
+events happened before Friday 4 December 2026 — which violates the judge's
+criterion 1 (one day's news, date named) against the real field. The alt
+panel could not see this: all 4 alts shared the same stories, so criterion 1
+tied in every game. v2 must not be submitted.
 
-  - bold masthead naming the day, "Friday 4 December 2026";
-  - a summary bar (40 stories · 9 regions · 24 sources) and a thin
-    colour strip keyed to the region palette;
-  - three well-spaced columns grouped by region, with strong colour-coded
-    region header bands; every story gets a 23px bold headline, a one-line
-    14px context and a small source tag — sized to stay legible when the
-    page is scaled to 300 px wide;
-  - region blocks are partitioned across the three columns at story
-    granularity (a small search over break points) so the columns balance
-    and nothing overflows the page.
+v3 is a CONTENT fix on the same v2 design — no redesign. Of the 40 stories:
+  - 14 verified genuine 4-Dec events kept (3 with fixed contexts: Jobs Day
+    now reports the actual −6,000 payrolls / 4.0% jobless; Cool Japan now
+    reports the Dec 4 minister's announcement, not the Dec 3 panel report;
+    Chess Game 9 now has the correct 5.5–3.5 lead);
+  - 3 reframed to the genuine Dec 4 development of the same story (Papua
+    Toll: police toll now 62; Sorong: 92 held, six named suspects; Heatwave:
+    Sydney 41.7C, Victoria spared — not "every mainland state past 40C");
+  - 23 replaced with verified genuine 4-Dec events from named reporting
+    (Epstein Bill II, Milei takes the Mercosur chair, Lula's fiscal plan and
+    security ministry, Colombia tax bill, EU firearms rules, EU space
+    agency, France's first SAFE payout, AfD safeguards, OECD outlook, Gaza
+    force/storm, Hormuz mines, Kenya oil convoy, Somalia cholera, Cape
+    funeral fraud, Winter Session, Delhi AQI, Delhi protesters freed, Delhi
+    wage rules, Abby Choi verdict, China stocks fall, Duterte testifies).
+
+Every story on the page happened, or was first reported, on Friday
+4 December 2026, traceable to gate/stories.json with event date,
+first-report date, source and audit verdict per story.
 
 Deterministic: fixed story order, fixed geometry, no timestamps, no
 unseeded randomness. Run twice -> byte-identical PNG.
@@ -51,75 +62,77 @@ def font(path, size):
 # ---------------------------------------------------------------- stories
 # (region, headline <= ~20 chars, context <= ~40 chars, source, lon, lat)
 # Every story happened, or was first reported, on Friday 4 December 2026.
-# Carried over unchanged from v1 — the data is final.
+# v3: 23 replacements + 3 reframes + 3 context fixes from the event-date
+# audit (gate/audit_event_dates.md). See gate/stories.json for the audit
+# verdict (event date + first-report date + source) per story.
 REGIONS = [
     ("NORTH AMERICA", (30, 64, 175), [
-        ("JOBS DAY", "Nov jobs due 8:30am; ~90k expected.", "Morningstar", -77.0, 39.0),
-        ("BOLTON CASE", "Due to be sentenced in Maryland today.", "Well News", -74.0, 40.5),
+        ("JOBS DAY", "US sheds 6,000 jobs in Nov; 4.0% jobless.", "Reuters", -77.0, 39.0),
+        ("BOLTON CASE", "Sentenced to 6 months in Maryland.", "Well News", -74.0, 40.5),
         ("TRUMP FORUM", "Keynotes Reagan defense forum today.", "Well News", -119.0, 34.5),
-        ("SAN DIEGO", "Storm floods San Diego streets today.", "ABC News", -117.0, 32.5),
+        ("EPSTEIN BILL II", "Trump to weigh Epstein files bill.", "Reuters", -77.0, 39.0),
     ]),
     ("SOUTH AMERICA", (4, 120, 87), [
-        ("MERCOSUR", "Lula urges unity as neighbours go solo.", "Reuters", -56.0, -34.8),
-        ("GUEDES PROBE", "Court seizes Guedes data in probe.", "News Brazil", -47.9, -15.8),
-        ("MILICIA RAID", "Rio police arrest 12, incl. councilman.", "News Brazil", -43.2, -22.9),
-        ("LULA'S CABINET", "MDB backs Renan Filho for transport job.", "News Brazil", -48.0, -12.0),
-        ("ECUADOR", "Guayaquil board reviews 397 ballots.", "News Ecuador", -79.9, -2.2),
+        ("MERCOSUR", "Lula warns of red line at summit.", "Reuters", -56.0, -34.8),
+        ("MILEI TAKES CHAIR", "New Mercosur chief breaks gavel.", "Reuters", -56.2, -34.9),
+        ("LULA FISCAL PLAN", "Lula unveils fiscal plan; markets fall.", "Valor", -47.9, -15.8),
+        ("NEW MINISTRY", "Lula creates public security ministry.", "News Brazil", -47.9, -15.8),
+        ("COLOMBIA TAX", "Committees pass revised tax reform.", "Reuters", -74.1, 4.7),
     ]),
     ("EUROPE", (109, 58, 217), [
-        ("EU VISA CURBS", "EU agrees tighter visa rules for Russia.", "Ag. Europe", 4.35, 50.85),
-        ("RELOCATIONS", "30,000 relocations set as 2027 target.", "Ag. Europe", 4.35, 50.85),
-        ("RESEARCH CASH", "Von der Leyen adds €700m for research.", "Ag. Europe", 4.35, 50.85),
-        ("META ACCUSED", "EU accuses Meta over fraudulent ads.", "Ag. Europe", 4.35, 50.85),
-        ("ROAD DEAL", "Parliament, Council strike road deal.", "Ag. Europe", 7.75, 48.6),
+        ("FIREARMS RULES", "EU agrees tougher gun rules.", "EU Council", 4.35, 50.85),
+        ("SPACE AGENCY", "Council backs new EU space agency.", "EU Council", 4.35, 50.85),
+        ("FRANCE SAFE", "France gets €2.3bn EU defence payout.", "EU Commission", 2.35, 48.86),
+        ("AFD SAFEGUARDS", "Ministers set AfD state-govt safeguards.", "Reuters", 10.0, 53.6),
+        ("OECD OUTLOOK", "OECD lifts growth call, warns France.", "OECD", 2.35, 48.86),
         ("SHADOW FLEET", "France, UK chair Paris talks on fleet.", "AnewZ", 2.35, 48.86),
     ]),
     ("MIDDLE EAST & N. AFRICA", (180, 83, 9), [
-        ("SYRIA AID €175M", "EU gives €175m Syria aid for 2027.", "Ag. Europe", 36.3, 33.5),
-        ("LEBANON AID", "India gifts 11 tonnes of medicines.", "newkerala", 35.5, 33.9),
-        ("DENTAL ADS", "Dentists told to drop social media ads.", "News Morocco", -7.6, 33.9),
+        ("GAZA FORCE SOON", "Gaza force may enter in 30–60 days.", "AP", 34.5, 31.5),
+        ("GAZA STORM", "Storm floods 20,000 Gaza tents.", "The National", 34.5, 31.5),
+        ("HORMUZ MINES", "Three tankers hit mines, IRGC says.", "Drop Site", 56.5, 26.5),
     ]),
     ("SUB-SAHARAN AFRICA", (234, 88, 12), [
-        ("GREEN CASH", "AfDB backs green transport in 6 states.", "Kenya News", 36.8, -1.3),
-        ("IEBC CASE", "Court hears case against electoral chief.", "Kenya News", 36.8, -1.3),
+        ("TURKANA CRUDE", "First Turkana crude convoy to Mombasa.", "News Kenya", 39.7, -4.05),
+        ("SOMALIA CHOLERA", "Cholera cases surge 60% in Somalia.", "WHO", 45.3, 2.05),
         ("NAIROBI SKIES", "Airspace closes for military activity.", "Capital FM", 36.8, -1.3),
-        ("BAUCHI CASH", "Ex-governor says he left 93bn naira.", "News Nigeria", 9.8, 10.3),
-        ("KANO PORT", "Full port services planned for Kano hub.", "News Nigeria", 8.5, 12.0),
+        ("FUNERAL FRAUD", "122 bodies found in funeral probe.", "eNCA", 18.4, -33.9),
+        ("KANO PORT", "Full port services start at Kano hub.", "News Nigeria", 8.5, 12.0),
     ]),
     ("SOUTH ASIA", (190, 18, 60), [
         ("LIQUOR TRAGEDY", "15 die after drinking spurious liquor.", "The Hindu", 86.4, 21.5),
-        ("HOWRAH FIRE", "Fire guts 20 houses in Howrah.", "ANI", 88.3, 22.6),
-        ("SEBI RULES", "SEBI tightens exchange recovery rules.", "newkerala", 72.9, 19.1),
-        ("JAISHANKAR X AI", "Minister meets Anthropic on tech ties.", "newkerala", 77.2, 28.6),
+        ("WINTER SESSION", "Winter session set for Dec 21–30.", "BusinessLine", 77.2, 28.6),
+        ("DELHI AQI", "Delhi air stays 'very poor' at 302.", "IANS", 77.2, 28.6),
+        ("PROTESTERS", "13 activists freed after midnight.", "News India", 77.2, 28.6),
         ("INDIA BIENNALE", "108-day India Biennale opens in Delhi.", "PoliticsHub", 77.2, 28.6),
-        ("KANNADA BILL", "Kannada bill, AI university approved.", "News India", 77.6, 13.0),
+        ("WAGE RULES", "Delhi notifies 8-hour workday rules.", "The Hindu", 77.2, 28.6),
     ]),
     ("EAST ASIA", (15, 118, 110), [
         ("KIM RETURNS", "Kim home at dawn after first China trip.", "Reuters", 125.75, 39.0),
-        ("JAPAN SPENDING", "US urges Japan to spend more.", "News Japan", 139.7, 35.7),
-        ("OMURA'S TERM", "Aichi governor seeks a fifth term.", "News Japan", 136.9, 35.2),
-        ("COOL JAPAN", "Panel urges dissolving Cool Japan body.", "News Japan", 139.7, 35.7),
+        ("CHOI VERDICT", "Three jailed for life over Choi murder.", "Mothership", 114.2, 22.3),
+        ("CHINA STOCKS", "Shanghai falls 1.2%; ChiNext down 4.5%.", "Xinhua", 121.5, 31.2),
+        ("COOL JAPAN", "Govt to scrap Cool Japan fund.", "News Japan", 139.7, 35.7),
     ]),
     ("SOUTHEAST ASIA & OCEANIA", (22, 101, 52), [
-        ("PAPUA TOLL", "Amnesty: 38 dead in Dec 2 clashes.", "Amnesty", 140.7, -2.5),
+        ("PAPUA TOLL", "Police: Papua unrest toll now 62 dead.", "Reuters", 140.7, -2.5),
         ("GAM FLAG", "Crescent Star flag flies for 50th year.", "Govt of Indonesia", 95.3, 5.6),
-        ("SORONG", "88 held after riots sparked by hoaxes.", "News Indonesia", 131.3, -1.0),
-        ("VP RACE", "PAN backs Sugiono for vice-president.", "News Indonesia", 106.8, -6.2),
-        ("HEATWAVE", "Every mainland state past 40C today.", "Kalgoorlie Miner", 146.0, -30.0),
+        ("SORONG", "92 held in Sorong; six named suspects.", "ANTARA", 131.3, -1.0),
+        ("DUTERTE", "Sara Duterte takes stand in trial.", "Philstar", 121.0, 14.6),
+        ("HEATWAVE", "Sydney hits 41.7C; Victoria spared.", "ABC News", 146.0, -30.0),
     ]),
     ("GLOBAL / SCIENCE & TECH", (51, 65, 85), [
-        ("CHESS GAME 9", "Game 9 in Geneva; Sindarov leads 5-3.", "chessworld.net", 6.1, 46.2),
+        ("CHESS GAME 9", "Game 9 drawn; Sindarov leads 5.5–3.5.", "chessworld.net", 6.1, 46.2),
         ("NETFLIX FIRST", "Pakistani series debuts, barred in India.", "Tabla", 70.0, 30.0),
     ]),
 ]
 
 FOOTER_SOURCES = [
-    "Reuters", "Agence Europe", "The Hindu", "ANI", "newkerala",
-    "Morningstar", "The Well News", "ABC News", "Amnesty International",
-    "Capital FM", "Kenya News", "News Nigeria", "News Brazil",
-    "News Ecuador", "News India", "News Japan", "News Indonesia",
-    "News Morocco", "PoliticsHub", "AnewZ", "Tabla", "Kalgoorlie Miner",
-    "chessworld.net", "Government of Indonesia",
+    "Reuters", "The Well News", "Valor", "News Brazil", "EU Council",
+    "EU Commission", "OECD", "AnewZ", "AP", "The National", "Drop Site",
+    "News Kenya", "WHO", "Capital FM", "eNCA", "News Nigeria", "The Hindu",
+    "BusinessLine", "IANS", "News India", "PoliticsHub", "Mothership",
+    "Xinhua", "News Japan", "ANTARA", "Government of Indonesia", "ABC News",
+    "chessworld.net", "Tabla",
 ]
 
 # ------------------------------------------------------------- layout
