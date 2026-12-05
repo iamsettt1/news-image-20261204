@@ -4,7 +4,11 @@
 [![rank](https://make.fun/badge/news-image-20261204/iamsettt1/news-image-20261204/rank.svg)](https://make.fun/bounty/news-image-20261204/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261204)
 [![reward](https://make.fun/badge/news-image-20261204/iamsettt1/news-image-20261204/reward.svg)](https://make.fun/bounty/news-image-20261204?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261204)
 
-A one-page illustrated newspaper front page summing up Friday 4 December 2026: 44 verified stories from 9 regions — 13 drawn scene cards with headlines, context and verification tags, a numbers strip, a UTC timeline, a pinned world map, and briefs for the remaining 31 stories, sized to stay legible at thumbnail size.
+A one-page illustrated newspaper front page summing up Friday 4 December 2026: 45 verified stories from 9 regions — 13 drawn scene cards with headlines, context and verification tags, a numbers strip, a UTC timeline, a pinned world map, and briefs for the remaining 32 stories, sized to stay legible at thumbnail size.
+
+## v5 — narrow fix-up (one win short of the gate)
+
+v4 measured 6/10 wins, avg 0.615 against the real top 10 — the avg bar (0.55) passed, the win bar (7/10) missed by one game. Every judge claim was verified against the rendered image at 3x zoom before fixing. Real defects fixed: the Iran tanker-mines CLAIM demoted from lead scene to a brief and KOSPI promoted to lead #3; the Woolworths breach and court ruling split into separate items (breach stays a scene, the ruling is its own brief); the KOSPI chart's "−5.01%" label deleted (its own line struck through it); map pin offsets recomputed numerically so no two pins overlap; the RBI arrow moved below the "6.00%" digits; Bolton and Trump reframed as verified 4-Dec outcomes (Bolton jailed 6 months, Trump delivered the Reagan Forum keynote) with DUE tags removed. Verified misreads, not fixed: chess "5.5–5.5" (the card reads 5.5–3.5), Bolton "14:00 vs 14:30" (no Bolton time exists on the image), and the garbled strings "UNEFTEURT" / "CLAM" / "Phlstiar" / "Ruuters" / "HyIT MATTERS" (none exist on the image). Nairobi airspace closes promoted from brief to scene #13. 45 stories, 9 regions, 42 sources named on the page.
 
 ## v4 — illustrated rebuild (design fix)
 

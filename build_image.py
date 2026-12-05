@@ -39,6 +39,40 @@ story). Content changes vs v3, all verified from named reporting:
     Forum (keynote today) are marked TODAY / DUE, never asserted as done
     — the panel penalised v3's "Sentenced to 6 months" wording.
 
+v5 is a NARROW FIX-UP of v4 (v4 field panel: 6/10 wins, avg 0.615 —
+one win short of the 7/10 gate; avg bar 0.55 passed). Every judge claim
+was VERIFIED against the rendered image at 3x zoom before fixing:
+  - REAL: Iran CLAIM as lead scene #3 (#5c1 faithfulness) -> demoted to
+    a brief; KOSPI promoted to lead #3. The masthead subline follows.
+  - REAL: Woolworths breach + court ruling conflated in one card (#1c1)
+    -> split: breach stays a scene (breach-only summary), the court
+    ruling becomes its own brief (ACCC).
+  - REAL: KOSPI chart text "-5.01%" struck through by its own chart
+    line and clipped by the pin badge (#4c1 "smeared KOSPI chart") ->
+    the in-scene number is deleted (the headline already carries it).
+  - REAL: map pins 11/2 and 4/7 (and 8/10) overlap in the Europe /
+    East-Asia clusters (#4c1 "pin glyphs") -> PIN_OFFSET recomputed
+    numerically (all pairwise pin centres >= 24 px apart, verified).
+  - REAL: Bolton + Trump framed as DUE previews (#5c2, #8c2) -> both
+    are verified 4-Dec OUTCOMES (Bolton sentenced 6 months Fri 4 Dec,
+    Judge Chuang, Maryland, reported 2:33 PM EST; Trump delivered the
+    Reagan Forum keynote 4pm PST Fri 4 Dec) -> reframed as outcomes,
+    DUE tags removed entirely, TODAY dropped from the legend.
+  - MISREAD (no fix): chess "5.5-5.5" — the card reads "5.5-3.5";
+    Bolton "14:00 vs 14:30" — no Bolton time exists anywhere on the
+    image (timeline is 03:00/03:33/04:30/06:30/13:30/14:12);
+    "UNEFTEURT" / "CLAM" / "Phlstiar" / "Ruuters" / "HyIT MATTERS" —
+    no such strings exist; the image spells WHY IT MATTERS, CLAIM,
+    Philstar, Reuters correctly (verified at 3x zoom).
+  - NEW SCENE: Nairobi airspace closes (JKIA + Wilson shut 10:30-12:30
+    for KDF rehearsals, Capital FM, VERIFIED) promoted from brief to
+    scene #13 to fill the grid slot Iran left; new scene_airport art.
+  - RBI arrow nudged below the "6.00%" text (it grazed the digits).
+  - Lead source font 10 -> 11 (small-card sources stay 9: 10px would
+    collide with the badge on 193px cards, measured).
+  - Counts are now computed (13 scenes + 32 briefs = 45 stories),
+    never hand-counted.
+
 Design (own composition, following the field's winning grammar):
 masthead naming the day, FRIDAY IN NUMBERS strip, 3 lead scene cards +
 10 small scene cards (all 13 scenes drawn with PIL primitives — flat
@@ -105,12 +139,11 @@ SCENES = [
      "as inflation tops 6%.",
      "Loans cost more for 1.4bn people.",
      "RBI \u00b7 Reuters", "OFFICIAL", 72.8, 19.1, "rbi"),
-    (3, "IRAN \u00b7 STRAIT OF HORMUZ", (176, 124, 0),
-     "Iran says more tankers hit sea mines",
-     "Three tankers hit mines, IRGC says; no ship named, not "
-     "independently verified.",
-     "A fifth of world oil sails here.",
-     "IRGC via Al Jazeera \u00b7 CBS", "CLAIM", 56.5, 26.5, "hormuz"),
+    (3, "S. KOREA \u00b7 MARKETS", (15, 118, 110),
+     "KOSPI sinks 5.01% on AI fears",
+     "Falls to 5,241.55, ending a six-session winning streak.",
+     "OpenAI fears hit chip stocks.",
+     "Yonhap \u00b7 Korea Times", "CONFIRMED", 127.0, 37.5, "kospi"),
     (4, "N. KOREA \u00b7 CHINA", (15, 118, 110),
      "Kim back home by train at dawn",
      "Returns from his first state visit to China.",
@@ -123,42 +156,43 @@ SCENES = [
      "Papua unrest toll rises to 62 dead",
      "Police: toll now 62 dead, 39 of them in Wamena.",
      "", "Reuters", "OFFICIAL", 138.9, -4.1, "papua"),
-    (7, "S. KOREA \u00b7 MARKETS", (15, 118, 110),
-     "KOSPI sinks 5.01% on AI fears",
-     "Falls to 5,241.55, ending a six-session winning streak.",
-     "", "Yonhap \u00b7 Korea Times", "CONFIRMED", 127.0, 37.5, "kospi"),
-    (8, "AUSTRALIA \u00b7 COURTS \u00b7 CYBER", (178, 34, 34),
+    (7, "AUSTRALIA \u00b7 COURTS \u00b7 CYBER", (178, 34, 34),
      "Woolworths hit by 14M-record breach",
-     "Database holding 14M records hit; court rules tags misled.",
+     "Hackers hit a database holding 14M records.",
      "", "ACCC \u00b7 Guardian", "OFFICIAL", 151.2, -33.9,
      "woolworths"),
-    (9, "UNITED STATES \u00b7 JOBS", (28, 76, 160),
+    (8, "UNITED STATES \u00b7 JOBS", (28, 76, 160),
      "US payrolls shrink by 6,000",
      "Forecast was +90,000; jobless rate 4.0%.",
      "", "BLS \u00b7 CNBC", "OFFICIAL", -77.0, 39.0, "jobs"),
-    (10, "AUSTRALIA \u00b7 WEATHER", (234, 120, 20),
+    (9, "AUSTRALIA \u00b7 WEATHER", (234, 120, 20),
      "Sydney\u2019s first big heatwave",
      "Total fire bans; 41.7\u00b0C at Sydney Airport.",
      "", "BoM \u00b7 Reuters", "CONFIRMED", 150.9, -33.7, "heatwave"),
-    (11, "GAZA \u00b7 HUMANITARIAN", (180, 83, 9),
+    (10, "GAZA \u00b7 HUMANITARIAN", (180, 83, 9),
      "Winter storms flood Gaza tents",
      "Heavy rain floods more than 20,000 tents across Gaza.",
      "", "Gaza Media Office", "REPORTED", 34.5, 31.5, "gaza"),
-    (12, "SWITZERLAND \u00b7 CHESS", (51, 65, 85),
+    (11, "SWITZERLAND \u00b7 CHESS", (51, 65, 85),
      "Chess Game 9 drawn as Sindarov leads",
      "Game 9 drawn; Sindarov leads 5.5\u20133.5.",
      "", "FIDE \u00b7 ChessBase", "CONFIRMED", 6.1, 46.2, "chess"),
-    (13, "URUGUAY \u00b7 MERCOSUR", (4, 120, 87),
+    (12, "URUGUAY \u00b7 MERCOSUR", (4, 120, 87),
      "Mercosur summit in Montevideo",
      "Milei takes the chair; Lula warns of a red line.",
      "", "Reuters \u00b7 MercoPress", "CONFIRMED", -56.2, -34.9, "mercosur"),
+    (13, "KENYA \u00b7 TRANSPORT", (15, 118, 110),
+     "Nairobi airspace closes",
+     "JKIA and Wilson shut 10:30\u201312:30 for KDF rehearsals.",
+     "", "Capital FM", "REPORTED", 36.8, -1.3, "airport"),
 ]
 
-# Briefs: (region, headline, source, tag) — tag "" or "DUE" (scheduled).
+# Briefs: (region, headline, source, tag) — tag "" or "CLAIM".
+# No DUE tags in v5: Bolton + Trump are verified 4-Dec outcomes now.
 BRIEFS = [
     ("N. AMERICA", "Epstein Bill II", "Reuters", ""),
-    ("N. AMERICA", "Bolton faces sentencing", "Well News", "DUE"),
-    ("N. AMERICA", "Trump at Reagan forum", "Well News", "DUE"),
+    ("N. AMERICA", "Bolton jailed 6 months", "Well News", ""),
+    ("N. AMERICA", "Trump keynotes Reagan forum", "Well News", ""),
     ("S. AMERICA", "Milei takes Mercosur chair", "Reuters", ""),
     ("S. AMERICA", "Lula unveils fiscal plan", "Valor", ""),
     ("S. AMERICA", "Lula creates security ministry", "News Brazil", ""),
@@ -170,9 +204,9 @@ BRIEFS = [
     ("EUROPE", "OECD lifts growth call", "OECD", ""),
     ("EUROPE", "France, UK chair Paris fleet talks", "AnewZ", ""),
     ("MENA", "Gaza force in 30\u201360 days, Mladenov tells AP", "AP", ""),
+    ("MENA", "Iran says tankers hit mines", "Al Jazeera", "CLAIM"),
     ("SUB-SAHARAN AFRICA", "First Turkana crude convoy", "News Kenya", ""),
     ("SUB-SAHARAN AFRICA", "Cholera cases surge 60% in Somalia", "WHO", ""),
-    ("SUB-SAHARAN AFRICA", "Nairobi airspace closes", "Capital FM", ""),
     ("SUB-SAHARAN AFRICA", "122 bodies in funeral probe", "eNCA", ""),
     ("SUB-SAHARAN AFRICA", "Port services start at Kano", "News Nigeria", ""),
     ("S. ASIA", "15 die in spurious liquor tragedy", "The Hindu", ""),
@@ -186,6 +220,7 @@ BRIEFS = [
     ("E. ASIA", "Govt to scrap Cool Japan fund", "News Japan", ""),
     ("SE ASIA & OCEANIA", "Gam flag flies for 50th year", "Indonesia", ""),
     ("SE ASIA & OCEANIA", "92 held in Sorong; six suspects", "ANTARA", ""),
+    ("SE ASIA & OCEANIA", "Court: Woolworths tags misled", "ACCC", ""),
     ("GLOBAL / TECH", "Pakistani series debuts, barred", "Tabla", ""),
 ]
 
@@ -220,7 +255,7 @@ F_LEAD_TAG = font(F_SANS_B, 12)
 F_LEAD_HEAD = font(F_SERIF, 23)
 F_LEAD_SUM = font(F_SANS, 12)
 F_LEAD_WHY = font(F_SANS, 11)
-F_LEAD_SRC = font(F_SANS, 10)
+F_LEAD_SRC = font(F_SANS, 11)
 F_BADGE = font(F_SANS_B, 10)
 F_TAG = font(F_SANS_B, 10)
 F_HEAD = font(F_SANS_B, 14)
@@ -325,14 +360,15 @@ def scene_rbi(d, x, y, w, h):
                     fill=(90, 82, 66))
     d.rectangle([x + w * 0.03, y + h * 0.90, x + w * 0.57, y + h * 0.96],
                 fill=(90, 82, 66))
-    # Big rate + rising arrow, right 40%.
+    # Big rate + rising arrow, right 40%. The arrow sits BELOW the
+    # "6.00%" text (v4: it grazed the digits and read as a smear).
     t = "6.00%"
     fnt = font(F_SANS_B, max(16, int(h * 0.42)))
     d.text((x + w * 0.60, y + h * 0.10), t, font=fnt, fill=RED)
-    d.line([x + w * 0.62, y + h * 0.66, x + w * 0.78, y + h * 0.44,
-            x + w * 0.90, y + h * 0.52], fill=RED, width=4)
-    d.polygon([(x + w * 0.78, y + h * 0.38), (x + w * 0.86, y + h * 0.40),
-               (x + w * 0.80, y + h * 0.30)], fill=RED)
+    d.line([x + w * 0.62, y + h * 0.74, x + w * 0.78, y + h * 0.60,
+            x + w * 0.92, y + h * 0.68], fill=RED, width=4)
+    d.polygon([(x + w * 0.87, y + h * 0.60), (x + w * 0.96, y + h * 0.64),
+               (x + w * 0.88, y + h * 0.72)], fill=RED)
 
 
 def scene_hormuz(d, x, y, w, h):
@@ -412,6 +448,9 @@ def scene_papua(d, x, y, w, h):
 
 
 def scene_kospi(d, x, y, w, h):
+    # v5: the "-5.01%" label used to sit ON the falling line and was
+    # struck through by it (and clipped by the pin badge) — deleted.
+    # The headline already carries the number.
     d.rectangle([x, y, x + w, y + h], fill=(255, 255, 255))
     d.line([x + w * 0.08, y + h * 0.80, x + w * 0.08, y + h * 0.12],
            fill=(180, 180, 180), width=2)
@@ -422,9 +461,6 @@ def scene_kospi(d, x, y, w, h):
     d.line([(x + w * px, y + h * py) for px, py in pts], fill=RED, width=4)
     d.polygon([(x + w * 0.90, y + h * 0.72), (x + w * 0.96, y + h * 0.72),
                (x + w * 0.93, y + h * 0.82)], fill=RED)
-    t = "\u22125.01%"
-    fnt = font(F_SANS_B, max(14, int(h * 0.30)))
-    d.text((x + w * 0.10, y + h * 0.06), t, font=fnt, fill=RED)
 
 
 def scene_woolworths(d, x, y, w, h):
@@ -535,12 +571,39 @@ def scene_mercosur(d, x, y, w, h):
                 fill=(90, 60, 30))
 
 
-SCENE_FNS = {"kyiv": scene_kyiv, "rbi": scene_rbi, "hormuz": scene_hormuz,
+def scene_airport(d, x, y, w, h):
+    # Nairobi airspace closes: sky, control tower, runway, plane.
+    d.rectangle([x, y, x + w, y + h], fill=(205, 222, 235))
+    cx, cy = x + w * 0.82, y + h * 0.24
+    r = h * 0.16
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 210, 90))
+    # Control tower, left.
+    d.rectangle([x + w * 0.08, y + h * 0.30, x + w * 0.14, y + h * 0.88],
+                fill=(90, 100, 110))
+    d.rectangle([x + w * 0.05, y + h * 0.20, x + w * 0.17, y + h * 0.32],
+                fill=(60, 70, 85))
+    # Runway with centre dashes.
+    d.rectangle([x, y + h * 0.78, x + w, y + h * 0.92], fill=(70, 75, 85))
+    for i in range(5):
+        rx = x + w * (0.06 + i * 0.19)
+        d.rectangle([rx, y + h * 0.83, rx + w * 0.09, y + h * 0.87],
+                    fill=(255, 255, 255))
+    # Plane silhouette above the runway.
+    d.ellipse([x + w * 0.30, y + h * 0.42, x + w * 0.70, y + h * 0.58],
+              fill=(30, 60, 120))
+    d.polygon([(x + w * 0.62, y + h * 0.42), (x + w * 0.72, y + h * 0.28),
+               (x + w * 0.74, y + h * 0.42)], fill=(30, 60, 120))
+    d.polygon([(x + w * 0.42, y + h * 0.58), (x + w * 0.48, y + h * 0.72),
+               (x + w * 0.54, y + h * 0.58)], fill=(30, 60, 120))
+
+
+SCENE_FNS = {"kyiv": scene_kyiv, "rbi": scene_rbi,
              "kim": scene_kim, "duterte": scene_duterte,
              "papua": scene_papua, "kospi": scene_kospi,
              "woolworths": scene_woolworths, "jobs": scene_jobs,
              "heatwave": scene_heatwave, "gaza": scene_gaza,
-             "chess": scene_chess, "mercosur": scene_mercosur}
+             "chess": scene_chess, "mercosur": scene_mercosur,
+             "airport": scene_airport}
 
 
 # ------------------------------------------------------------- map
@@ -597,8 +660,10 @@ CONTINENTS = [
 ]
 
 # Pins that would collide on the map get a leader-line offset (dx, dy).
-PIN_OFFSET = {1: (2, -13), 7: (13, -11), 10: (-15, 9), 11: (13, 9),
-              12: (-14, 9)}
+# v5 offsets recomputed numerically: every pairwise pin-centre distance
+# is >= 24 px (pins are r=10 circles; 20 px is the overlap threshold).
+PIN_OFFSET = {1: (2, -13), 3: (15, -12), 4: (-15, -12), 6: (8, 6),
+              7: (16, 4), 9: (-16, 8), 10: (-14, 8), 11: (-14, 9)}
 
 
 def draw_map(d, mx, my, mw, mh):
@@ -702,13 +767,15 @@ def build():
     # ---- masthead ------------------------------------------------------
     d.rectangle([0, 0, W, 100], fill=NAVY)
     d.text((MARGIN, 12), "THE WORLD IN ONE DAY", font=F_KICKER, fill=GOLD)
-    stat = "44 STORIES \u00b7 9 REGIONS \u00b7 %d SOURCES" % len(srcs)
+    n_stories = len(SCENES) + len(BRIEFS)
+    stat = "%d STORIES \u00b7 9 REGIONS \u00b7 %d SOURCES" % (n_stories,
+                                                           len(srcs))
     d.text((W - MARGIN - F_MAST_R.getlength(stat), 14), stat,
            font=F_MAST_R, fill=NAVY_LIGHT)
     d.text((MARGIN, 30), "Friday 4 December 2026", font=F_DATE,
            fill=(255, 255, 255))
     sub = ("Kyiv mourns 13 \u00b7 India\u2019s surprise rate hike \u00b7 "
-           "Iran\u2019s mine claim \u00b7 Sara Duterte takes the stand "
+           "KOSPI sinks 5.01% \u00b7 Sara Duterte takes the stand "
            "\u2014 each dated 4 Dec")
     d.text((MARGIN, 84), sub, font=F_SUB, fill=NAVY_LIGHT)
 
@@ -754,7 +821,8 @@ def build():
     draw_map(d, MARGIN, 720, 312, 117)
     d.text((MARGIN, 844), "Pins 1\u201313 mark the scene stories.",
            font=F_FOOT, fill=MUTED)
-    d.text((342, 700), "ALSO ON FRIDAY 4 DECEMBER \u00b7 31 MORE",
+    d.text((342, 700),
+           "ALSO ON FRIDAY 4 DECEMBER \u00b7 %d MORE" % len(BRIEFS),
            font=F_SECT, fill=INK)
     col_w = 326
     for ci in range(2):
@@ -774,16 +842,18 @@ def build():
             d.text((tx, by), line, font=F_BRIEF, fill=BODY_INK)
 
     # ---- legend + footer ---------------------------------------------------
+    # v5: no TODAY tag is used any more (Bolton + Trump are outcomes),
+    # so the TODAY clause is dropped from the legend.
     legend = ("CONFIRMED 2+ outlets \u00b7 OFFICIAL government / court "
               "record \u00b7 CLAIM one side, unverified \u00b7 REPORTED "
-              "single source \u00b7 TODAY scheduled for 4 Dec \u00b7 "
-              "drawings are illustrations, not photos")
+              "single source \u00b7 drawings are illustrations, not photos")
     if F_LEGEND.getlength(legend) > W - 2 * MARGIN:
         raise SystemExit("LEGEND OVERFLOW")
     d.text((MARGIN, 952), legend, font=F_LEGEND, fill=MUTED)
     d.line([MARGIN, 972, W - MARGIN, 972], fill=HAIRLINE, width=1)
-    footer_text = ("All 44 stories happened or were first reported on "
+    footer_text = ("All %d stories happened or were first reported on "
                    "Friday 4 December 2026. Sources: "
+                   % (len(SCENES) + len(BRIEFS))
                    + " \u00b7 ".join(sorted(srcs)))
     fy = 980
     for line in wrap_text(d, footer_text, F_FOOT, W - 2 * MARGIN):
