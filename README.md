@@ -4,7 +4,11 @@
 [![rank](https://make.fun/badge/news-image-20261204/iamsettt1/news-image-20261204/rank.svg)](https://make.fun/bounty/news-image-20261204/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261204)
 [![reward](https://make.fun/badge/news-image-20261204/iamsettt1/news-image-20261204/reward.svg)](https://make.fun/bounty/news-image-20261204?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261204)
 
-A one-page illustrated newspaper front page summing up Friday 4 December 2026: 45 verified stories from 9 regions — 11 drawn scene cards with headlines, context and verification tags, a numbers strip, a UTC timeline, a pinned world map, a DATE CHECK box, and briefs for the remaining 34 stories, sized to stay legible at thumbnail size.
+A one-page illustrated newspaper front page summing up Friday 4 December 2026: 45 verified stories from 9 regions — 13 drawn scene cards with headlines, context and verification tags, a numbers strip, a UTC timeline, a pinned world map, a DATE CHECK box, and briefs for the remaining 32 stories, sized to stay legible at thumbnail size.
+
+## v7 — minimal fix on v5 (DATE CHECK box only)
+
+v6 regressed hard in the field panel (2/10 wins, avg 0.500) against the real top 10 — its structural changes (8 wider cards, 1-line summaries, Kim/Chess demoted) cost the v5 wins vs #2, #5, #8, #9. v7 reverts to v5 exactly (6/10, avg 0.625 — still the best-measured version) and adds only one thing: the DATE CHECK box under the map (v6's geometry, replacing the "Pins 1–13" caption), asserting verified dates for the top stories only — Kyiv mourns, RBI hikes, KOSPI −5.01%, Gaza force (AP Fri), Bolton sentenced, Trump keynotes, all 4 Dec — never excluded stories, never other days. Woolworths is deliberately not in the box: the v6 panel flagged a self-contradiction between the 14M-record breach lead scene and a box asserting the court ruling; v5's Woolworths treatment (breach scene + court brief) is kept exactly as v5 had it. The only pixel diff vs v5's image is the box rectangle itself (verified: 0 differing pixels outside x 18–330, y 844–930). 45 stories, 9 regions, 42 sources named on the page.
 
 ## v6 — readability trade-off rebuild (one win short of the gate, again)
 

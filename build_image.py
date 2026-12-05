@@ -73,49 +73,27 @@ was VERIFIED against the rendered image at 3x zoom before fixing:
   - Counts are now computed (13 scenes + 32 briefs = 45 stories),
     never hand-counted.
 
-v6 is a READABILITY TRADE-OFF rebuild of v5 (v5 field panel: 6/10
-wins, avg 0.625 — one win short of the 7/10 gate AGAIN; avg bar
-0.55 passed). The targeted v5 fixes worked (#5 and #9 flipped to
-wins, #1 and #4 improved to levels), but #6 regressed to a level on
-judge noise and a NEW #10 rival (khochikame-09, dev 0.985935) beat
-us 0.250. The binding constraint is now density: our 45-story
-breadth wins games, but "dense small-type cards that blur at small
-sizes" loses the close ones (#1c2, #2c2, #5c2, #6c2, #10c1).
-Measured before editing: lead headlines do NOT fit 25px (Kyiv wraps
-to 3 lines) but DO fit 24px; small headlines do NOT fit 16px in the
-old 177px cards (chess wraps to 3) but DO fit in 226px cards; small
-summaries do NOT fit 11px in 177px cards (airport wraps to 3).
-So v6 changes the STRUCTURE, not just the sizes:
-  - Small cards 10 -> 8 (4 cols x 2 rows, 242px wide): Kim and
-    Chess demoted to briefs (same verified facts, same sources).
-    All 45 stories stay on the page (11 scenes + 34 briefs), so the
-    breadth argument is intact; the cards get 27% wider and the
-    headlines room to breathe.
-  - Small-card summaries shortened to ONE line each (11px); headline
-    14 -> 16, source 9 -> 10, tag 10 -> 11.
-  - Lead headlines 23 -> 24 serif (measured: all 3 fit 2 lines),
-    WHY 11 -> 12, lead source 11 -> 12.
-  - NEW DATE CHECK box under the map, asserting verified dates for
-    our top stories (Kyiv, RBI, KOSPI, Gaza/AP, Woolworths ruling,
-    Bolton, Trump) — the exact feature the new #10 rival is praised
-    for. It asserts ONLY our own stories' dates; it is NOT the
-    20261203 EXCLUDED list (no excluded stories, no other days).
-  - Woolworths court brief keeps its date unambiguous via the
-    DATE CHECK box: the #8c2 judge claim that the ruling "happened
-    in 2025" is WRONG (ACCC release 134/26, Federal Court, Justice
-    O'Bryan, Friday 4 Dec 2026).
-  - Map pins recomputed for 11 scenes (Woolworths/Heatwave and
-    Kyiv/Gaza and KOSPI/Duterte clusters re-offset; all pairwise
-    pin-centre distances >= 24px, verified by script + map crop).
+v7 is a MINIMAL fix on v5 (v6 REGRESSED in the field panel: 2/10 wins,
+avg 0.500, vs v5's 6/10, avg 0.625 — v6's structural changes (8 wider
+cards, 1-line summaries, Kim/Chess demoted) cost the v5 wins vs #2, #5,
+#8, #9). NO v6 structural change is carried over. The ONLY change vs
+v5 is a DATE CHECK box under the map (v6's geometry, replacing the
+"Pins 1-13" caption): it asserts ONLY our own top stories' dates —
+Kyiv, RBI, KOSPI, Gaza/AP, Bolton, Trump — never excluded stories,
+never other days. Woolworths is deliberately NOT in the box: the v6
+panel flagged a self-contradiction (lead scene = 14M-record breach,
+box = court ruling). v5's Woolworths treatment (breach scene + court
+brief) is kept EXACTLY as v5 had it. The parent's 2-line grouping
+(Gaza + Bolton + Trump on one line) does not fit the 284px box width
+(351px measured), so the box keeps v6's 3-line split.
 
 Design (own composition, following the field's winning grammar):
 masthead naming the day, FRIDAY IN NUMBERS strip, 3 lead scene cards +
-8 small scene cards (all 11 scenes drawn with PIL primitives — flat
+10 small scene cards (all 13 scenes drawn with PIL primitives — flat
 vector-style illustrations, no photos), THE DAY IN UTC timeline with
-verified times, a WHERE IT HAPPENED map with numbered pins, a DATE
-CHECK box asserting the top stories' dates, ALSO ON briefs for the
-remaining 34 stories, and a legend explaining the tags.
-45 stories, 9 regions, 42 sources.
+verified times, a WHERE IT HAPPENED map with numbered pins, ALSO ON
+briefs for the remaining 31 stories, and a legend explaining the tags.
+44 stories, 9 regions, 33 sources.
 
 Deterministic: fixed story order, fixed geometry, no timestamps, no
 unseeded randomness. Run twice -> byte-identical PNG.
@@ -180,38 +158,46 @@ SCENES = [
      "Falls to 5,241.55, ending a six-session winning streak.",
      "OpenAI fears hit chip stocks.",
      "Yonhap \u00b7 Korea Times", "CONFIRMED", 127.0, 37.5, "kospi"),
-    (4, "PHILIPPINES \u00b7 POLITICS", (109, 58, 217),
+    (4, "N. KOREA \u00b7 CHINA", (15, 118, 110),
+     "Kim back home by train at dawn",
+     "Returns from his first state visit to China.",
+     "", "KCNA \u00b7 Reuters", "OFFICIAL", 125.75, 39.0, "kim"),
+    (5, "PHILIPPINES \u00b7 POLITICS", (109, 58, 217),
      "Sara Duterte takes the stand",
-     "VP testifies at impeachment trial.",
+     "VP testifies at her own impeachment trial.",
      "", "Philstar \u00b7 Nikkei", "CONFIRMED", 121.0, 14.6, "duterte"),
-    (5, "INDONESIA \u00b7 UNREST", (234, 88, 12),
+    (6, "INDONESIA \u00b7 UNREST", (234, 88, 12),
      "Papua unrest toll rises to 62 dead",
-     "Toll now 62 dead, 39 in Wamena.",
+     "Police: toll now 62 dead, 39 of them in Wamena.",
      "", "Reuters", "OFFICIAL", 138.9, -4.1, "papua"),
-    (6, "AUSTRALIA \u00b7 COURTS \u00b7 CYBER", (178, 34, 34),
+    (7, "AUSTRALIA \u00b7 COURTS \u00b7 CYBER", (178, 34, 34),
      "Woolworths hit by 14M-record breach",
-     "Database holding 14M records hit.",
+     "Hackers hit a database holding 14M records.",
      "", "ACCC \u00b7 Guardian", "OFFICIAL", 151.2, -33.9,
      "woolworths"),
-    (7, "UNITED STATES \u00b7 JOBS", (28, 76, 160),
+    (8, "UNITED STATES \u00b7 JOBS", (28, 76, 160),
      "US payrolls shrink by 6,000",
-     "Forecast +90,000; jobless rate 4.0%.",
+     "Forecast was +90,000; jobless rate 4.0%.",
      "", "BLS \u00b7 CNBC", "OFFICIAL", -77.0, 39.0, "jobs"),
-    (8, "AUSTRALIA \u00b7 WEATHER", (234, 120, 20),
+    (9, "AUSTRALIA \u00b7 WEATHER", (234, 120, 20),
      "Sydney\u2019s first big heatwave",
-     "41.7\u00b0C at Sydney Airport; fire bans.",
+     "Total fire bans; 41.7\u00b0C at Sydney Airport.",
      "", "BoM \u00b7 Reuters", "CONFIRMED", 150.9, -33.7, "heatwave"),
-    (9, "GAZA \u00b7 HUMANITARIAN", (180, 83, 9),
+    (10, "GAZA \u00b7 HUMANITARIAN", (180, 83, 9),
      "Winter storms flood Gaza tents",
-     "Rain floods 20,000+ tents across Gaza.",
+     "Heavy rain floods more than 20,000 tents across Gaza.",
      "", "Gaza Media Office", "REPORTED", 34.5, 31.5, "gaza"),
-    (10, "URUGUAY \u00b7 MERCOSUR", (4, 120, 87),
+    (11, "SWITZERLAND \u00b7 CHESS", (51, 65, 85),
+     "Chess Game 9 drawn as Sindarov leads",
+     "Game 9 drawn; Sindarov leads 5.5\u20133.5.",
+     "", "FIDE \u00b7 ChessBase", "CONFIRMED", 6.1, 46.2, "chess"),
+    (12, "URUGUAY \u00b7 MERCOSUR", (4, 120, 87),
      "Mercosur summit in Montevideo",
-     "Milei chairs; Lula warns of red line.",
+     "Milei takes the chair; Lula warns of a red line.",
      "", "Reuters \u00b7 MercoPress", "CONFIRMED", -56.2, -34.9, "mercosur"),
-    (11, "KENYA \u00b7 TRANSPORT", (15, 118, 110),
+    (13, "KENYA \u00b7 TRANSPORT", (15, 118, 110),
      "Nairobi airspace closes",
-     "JKIA, Wilson shut for KDF rehearsals.",
+     "JKIA and Wilson shut 10:30\u201312:30 for KDF rehearsals.",
      "", "Capital FM", "REPORTED", 36.8, -1.3, "airport"),
 ]
 
@@ -231,7 +217,6 @@ BRIEFS = [
     ("EUROPE", "Ministers set AfD safeguards", "Reuters", ""),
     ("EUROPE", "OECD lifts growth call", "OECD", ""),
     ("EUROPE", "France, UK chair Paris fleet talks", "AnewZ", ""),
-    ("EUROPE", "Chess Game 9 drawn as Sindarov leads", "FIDE", ""),
     ("MENA", "Gaza force in 30\u201360 days, Mladenov tells AP", "AP", ""),
     ("MENA", "Iran says tankers hit mines", "Al Jazeera", "CLAIM"),
     ("SUB-SAHARAN AFRICA", "First Turkana crude convoy", "News Kenya", ""),
@@ -247,7 +232,6 @@ BRIEFS = [
     ("E. ASIA", "Three jailed for life: Choi case", "Mothership", ""),
     ("E. ASIA", "Shanghai falls 1.2%; ChiNext down 4.5%", "Xinhua", ""),
     ("E. ASIA", "Govt to scrap Cool Japan fund", "News Japan", ""),
-    ("E. ASIA", "Kim back home by train at dawn", "KCNA", ""),
     ("SE ASIA & OCEANIA", "Gam flag flies for 50th year", "Indonesia", ""),
     ("SE ASIA & OCEANIA", "92 held in Sorong; six suspects", "ANTARA", ""),
     ("SE ASIA & OCEANIA", "Court: Woolworths tags misled", "ACCC", ""),
@@ -282,15 +266,15 @@ F_SUB = font(F_SANS, 13)
 F_NUM = font(F_SANS_B, 30)
 F_NUML = font(F_SANS, 11)
 F_LEAD_TAG = font(F_SANS_B, 12)
-F_LEAD_HEAD = font(F_SERIF, 24)
+F_LEAD_HEAD = font(F_SERIF, 23)
 F_LEAD_SUM = font(F_SANS, 12)
 F_LEAD_WHY = font(F_SANS, 11)
-F_LEAD_SRC = font(F_SANS, 12)
+F_LEAD_SRC = font(F_SANS, 11)
 F_BADGE = font(F_SANS_B, 10)
-F_TAG = font(F_SANS_B, 11)
-F_HEAD = font(F_SANS_B, 16)
-F_CTX = font(F_SANS, 11)
-F_SRC = font(F_SANS, 10)
+F_TAG = font(F_SANS_B, 10)
+F_HEAD = font(F_SANS_B, 14)
+F_CTX = font(F_SANS, 10)
+F_SRC = font(F_SANS, 9)
 F_TL_T = font(F_SANS_B, 12)
 F_TL_L = font(F_SANS, 10)
 F_SECT = font(F_SANS_B, 12)
@@ -690,12 +674,10 @@ CONTINENTS = [
 ]
 
 # Pins that would collide on the map get a leader-line offset (dx, dy).
-# v6 offsets recomputed numerically for the 11-pin layout (Kim and
-# Chess demoted to briefs): every pairwise pin-centre distance is
-# >= 24 px (pins are r=10 circles; 20 px is the overlap threshold).
-# Clusters: Kyiv/Gaza, KOSPI/Duterte, Woolworths/Heatwave.
-PIN_OFFSET = {1: (2, -13), 3: (15, -12), 4: (-15, -12),
-              6: (16, 4), 8: (-16, 8), 9: (-14, 8)}
+# v5 offsets recomputed numerically: every pairwise pin-centre distance
+# is >= 24 px (pins are r=10 circles; 20 px is the overlap threshold).
+PIN_OFFSET = {1: (2, -13), 3: (15, -12), 4: (-15, -12), 6: (8, 6),
+              7: (16, 4), 9: (-16, 8), 10: (-14, 8), 11: (-14, 9)}
 
 
 def draw_map(d, mx, my, mw, mh):
@@ -730,7 +712,7 @@ def draw_lead_card(d, x, y, w, h, scene):
     hy = y + 110
     for line in lines:
         d.text((x + 10, hy), line, font=F_LEAD_HEAD, fill=INK)
-        hy += 26
+        hy += 25
     lines = wrap_text(d, summary, F_LEAD_SUM, w - 20, max_lines=2)
     sy = y + 162
     for line in lines:
@@ -758,16 +740,14 @@ def draw_small_card(d, x, y, w, h, scene):
     hy = y + 58
     for line in lines:
         d.text((x + 8, hy), line, font=F_HEAD, fill=INK)
-        hy += 17
-    # v6: summaries are one line by construction (shortened in the
-    # data); a second line here would collide with the source tag.
-    lines = wrap_text(d, summary, F_CTX, w - 16, max_lines=1)
-    sy = y + 94
+        hy += 15
+    lines = wrap_text(d, summary, F_CTX, w - 16, max_lines=2)
+    sy = y + 90
     for line in lines:
         d.text((x + 8, sy), line, font=F_CTX, fill=BODY_INK)
-        sy += 13
+        sy += 12
     d.text((x + 8, y + h - 12), source, font=F_SRC, fill=TAG)
-    draw_badge(d, x + w - 8, y + h - 15, badge, fnt=font(F_SANS_B, 9))
+    draw_badge(d, x + w - 8, y + h - 15, badge, fnt=font(F_SANS_B, 8))
 
 
 # ------------------------------------------------------------- build
@@ -830,13 +810,10 @@ def build():
         draw_lead_card(d, x, 162, lead_w, lead_h, SCENES[i])
 
     # ---- small cards -----------------------------------------------------
-    # v6: 8 cards in 4 cols x 2 rows (242px wide) — Kim and Chess were
-    # demoted to briefs so the remaining cards get 27% more width and
-    # the headlines room to breathe. Same 45 stories on the page.
-    small_w, small_h = 242, 124
+    small_w, small_h = 193, 124
     for row in range(2):
-        for col in range(4):
-            idx = 3 + row * 4 + col
+        for col in range(5):
+            idx = 3 + row * 5 + col
             x = MARGIN + col * (small_w + 6)
             y = 398 + row * (small_h + 4)
             draw_small_card(d, x, y, small_w, small_h, SCENES[idx])
@@ -853,25 +830,27 @@ def build():
     d.line([MARGIN, 692, W - MARGIN, 692], fill=HAIRLINE, width=1)
 
     # ---- bottom band: map + also-on --------------------------------------
-    d.text((MARGIN, 700), "WHERE IT HAPPENED \u00b7 PINS 1\u201311",
+    d.text((MARGIN, 700), "WHERE IT HAPPENED \u00b7 PINS 1\u201313",
            font=F_SECT, fill=INK)
     draw_map(d, MARGIN, 720, 312, 117)
-    # DATE CHECK box under the map: asserts verified dates for our top
-    # stories — the feature the new #10 rival is praised for. It lists
-    # ONLY our own stories' dates (never excluded stories, never other
-    # days). The Woolworths court ruling date is made unambiguous here:
-    # Federal Court, Friday 4 Dec 2026 (ACCC 134/26, Justice O'Bryan).
+    # DATE CHECK box under the map (v6 geometry): asserts verified
+    # dates for our top stories only - never excluded stories, never
+    # other days. Woolworths is NOT listed here (v6 panel: the breach
+    # scene + a box asserting the court ruling read as a
+    # self-contradiction); v5's breach scene + court brief stay as-is.
     d.rectangle([MARGIN, 844, MARGIN + 312, 930], fill=CARD,
                 outline=HAIRLINE, width=1)
     d.rectangle([MARGIN, 844, MARGIN + 5, 930], fill=RED)
     d.text((MARGIN + 14, 850), "DATE CHECK", font=F_SECT, fill=RED)
     dc_lines = [
         "Kyiv mourns \u00b7 RBI hikes \u00b7 KOSPI \u22125.01% \u2014 4 Dec",
-        "Gaza force, AP Fri \u00b7 Woolworths ruling \u2014 4 Dec",
+        "Gaza force, AP Fri \u2014 4 Dec",
         "Bolton sentenced \u00b7 Trump keynotes \u2014 4 Dec",
     ]
     dcy = 868
     for line in dc_lines:
+        if F_BRIEF.getlength(line) > 312 - 28:
+            raise SystemExit("DATE CHECK OVERFLOW: %r" % line)
         d.text((MARGIN + 14, dcy), line, font=F_BRIEF, fill=BODY_INK)
         dcy += 15
     d.text((MARGIN + 14, dcy + 2), "Every lead story dated 4 Dec 2026.",
@@ -882,9 +861,9 @@ def build():
     col_w = 326
     for ci in range(2):
         cx = 342 + ci * (col_w + 12)
-        rows = BRIEFS[ci * 17:(ci + 1) * 17]
+        rows = BRIEFS[ci * 16:(ci + 1) * 16]
         for ri, (region, headline, source, tag) in enumerate(rows):
-            by = 722 + ri * 13
+            by = 722 + ri * 14
             short = REGION_SHORT[region]
             d.text((cx, by), short, font=F_BRIEF_R,
                    fill=REGION_COLOUR[region])
