@@ -4,7 +4,11 @@
 [![rank](https://make.fun/badge/news-image-20261204/iamsettt1/news-image-20261204/rank.svg)](https://make.fun/bounty/news-image-20261204/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261204)
 [![reward](https://make.fun/badge/news-image-20261204/iamsettt1/news-image-20261204/reward.svg)](https://make.fun/bounty/news-image-20261204?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261204)
 
-A one-page newspaper front page summing up Friday 4 December 2026: 40 verified stories from 9 regions, rendered as a legibility-first digest — bold masthead naming the day, a summary bar, and three columns grouped by colour-coded region bands, each story with a bold headline, one line of context and a source tag, sized to stay legible at thumbnail size.
+A one-page illustrated newspaper front page summing up Friday 4 December 2026: 44 verified stories from 9 regions — 13 drawn scene cards with headlines, context and verification tags, a numbers strip, a UTC timeline, a pinned world map, and briefs for the remaining 31 stories, sized to stay legible at thumbnail size.
+
+## v4 — illustrated rebuild (design fix)
+
+v3 failed its field panel decisively (0/10 wins, avg 0.250) against the real top 10. The date fix worked — criterion 1 was cited in only 1 of 20 calls — but the loss was structural: our text-only digest loses on craft/readability to every rival ("plain text list with no pictures", "dense wall of tiny text"). v4 is a full design rebuild on v3's verified content: masthead, FRIDAY IN NUMBERS strip, 3 lead scene cards + 10 small scene cards (all 13 scenes drawn with PIL primitives — flat vector-style illustrations, no photos), THE DAY IN UTC timeline with verified times, a WHERE IT HAPPENED map with numbered pins, ALSO ON briefs for the remaining 31 stories, and a CONFIRMED / OFFICIAL / CLAIM / REPORTED / TODAY legend. Content changes: Kyiv Day of Mourning, RBI +50bp hike to 6.00%, KOSPI −5.01%, and the Woolworths 14M-record breach all added as verified genuine 4-Dec events (see gate/audit_event_dates.md); Gaza Force Soon reframed to Mladenov's Friday AP interview; Bolton and Trump Forum marked TODAY / DUE, never asserted as done. 44 stories, 9 regions, 43 sources named on the page.
 
 ## v3 — date-discipline fix
 
